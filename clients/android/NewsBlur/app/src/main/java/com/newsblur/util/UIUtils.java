@@ -645,6 +645,12 @@ public class UIUtils {
     }
 
     private static void openInAppBrowser(Context context, PrefsRepo prefsRepo, Uri uri) {
+        // UIUtils.java: a Custom Tab cannot hide the system bars, so Immersive mode uses NewsBlur's own browser screen.
+        // The app does not allow unencrypted traffic, so plain http links still open in the Custom Tab.
+        if (prefsRepo.isImmersiveModeEnabled() && "https".equalsIgnoreCase(uri.getScheme())) {
+            com.newsblur.activity.ImmersiveBrowserActivity.start(context, uri);
+            return;
+        }
         int colorPrimary = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, ContextCompat.getColor(context, R.color.primary_dark));
         CustomTabColorSchemeParams schemeParams = new CustomTabColorSchemeParams.Builder()
                 .setToolbarColor(colorPrimary)

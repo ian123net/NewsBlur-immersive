@@ -712,6 +712,10 @@
             android:label="@string/settings" />
 
         <activity android:name=".activity.ImportExportActivity" />
+        <activity
+            android:name=".activity.ImmersiveBrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
         <activity android:name=".activity.ContactActivity" android:exported="false" />
         <activity android:name=".activity.NotificationsActivity" />
         <activity
