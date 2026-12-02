@@ -28,7 +28,7 @@ jobs:
           cache: gradle
 
       - name: Build debug APK
-        run: ./gradlew -Pci --console=plain :app:assembleDebug
+        run: ./gradlew -Pci -PimmersiveBuild="$(git rev-parse --short=7 HEAD)" --console=plain :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

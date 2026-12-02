@@ -47,6 +47,8 @@ android {
         getByName("debug") {
             isMinifyEnabled = false
             isShrinkResources = false
+            // app/build.gradle.kts: android-immersive-apk.yml passes the commit so App info shows which build is installed.
+            providers.gradleProperty("immersiveBuild").orNull?.let { versionNameSuffix = "-immersive-$it" }
         }
         create("alpha") {
             initWith(getByName("debug"))
