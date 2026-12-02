@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
@@ -188,6 +189,7 @@ data class SettingsUiState(
     val defaultBrowser: String = DefaultBrowser.SYSTEM_DEFAULT.name,
     val readingFont: String = "DEFAULT",
     val readerControlsAlwaysVisible: Boolean = false,
+    val immersiveMode: Boolean = false,
     val volumeKeyNavigation: String = VolumeKeyNavigation.OFF.name,
     val showPublicComments: Boolean = true,
     val ltrGestureAction: String = GestureAction.GEST_ACTION_BACK.name,
@@ -270,6 +272,7 @@ fun buildSettingsUiState(
         defaultBrowser = prefsRepo.getDefaultBrowser().name,
         readingFont = prefsRepo.getFontString(),
         readerControlsAlwaysVisible = prefsRepo.isReaderControlsAlwaysVisible(),
+        immersiveMode = prefsRepo.isImmersiveModeEnabled(),
         volumeKeyNavigation = prefsRepo.getVolumeKeyNavigation().name,
         showPublicComments = prefsRepo.showPublicComments(),
         ltrGestureAction = prefsRepo.getLeftToRightGestureAction().name,
@@ -1027,6 +1030,16 @@ fun SettingsScreen(
                 checked = state.readerControlsAlwaysVisible,
                 palette = palette,
                 onCheckedChange = { onBooleanChanged(PrefConstants.READER_CONTROLS_ALWAYS_VISIBLE, it) },
+            )
+            RowDivider(palette)
+            ToggleSettingsRow(
+                title = stringResource(R.string.settings_immersive_mode),
+                subtitle = stringResource(R.string.settings_immersive_mode_sum),
+                icon = Icons.Rounded.Fullscreen,
+                iconColor = NewsblurPurple,
+                checked = state.immersiveMode,
+                palette = palette,
+                onCheckedChange = { onBooleanChanged(PrefConstants.IMMERSIVE_MODE, it) },
             )
         }
 

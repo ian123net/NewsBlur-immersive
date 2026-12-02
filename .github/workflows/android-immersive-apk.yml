@@ -1,0 +1,38 @@
+name: Android Immersive APK
+
+# android-immersive-apk.yml builds an installable debug APK of the immersive-mode branch.
+on:
+  push:
+    branches: [immersive-mode]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/android/NewsBlur
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: "21"
+          cache: gradle
+
+      - name: Build debug APK
+        run: ./gradlew -Pci --console=plain :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsblur-immersive-debug-apk
+          path: clients/android/NewsBlur/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

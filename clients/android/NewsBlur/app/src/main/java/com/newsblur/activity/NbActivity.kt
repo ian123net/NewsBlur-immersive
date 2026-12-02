@@ -7,6 +7,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,6 +62,8 @@ open class NbActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
     private var themePreferences: SharedPreferences? = null
     private var themeTransitionToken: String? = null
     private val themeSwipe by lazy { ThemeSwipeGesture(this, prefsRepo) }
+    // NbActivity.kt only restores the system bars if this activity was the one that hid them.
+    private var immersiveApplied = false
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
@@ -161,6 +166,27 @@ open class NbActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
         listenMiniPlayerHost?.setShownInThisPane(showsListenMiniPlayerInThisPane())
 
         startObservingThemeChanges()
+        applyImmersiveMode()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Dialogs, the keyboard and fullscreen video bring the bars back, so hide them again on return.
+        if (hasFocus) applyImmersiveMode()
+    }
+
+    /** NbActivity.kt hides the status and navigation bars on every screen while the Immersive mode setting is on. */
+    private fun applyImmersiveMode() {
+        if (!::prefsRepo.isInitialized || isFinishing || isDestroyed) return
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (prefsRepo.isImmersiveModeEnabled()) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            immersiveApplied = true
+        } else if (immersiveApplied) {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            immersiveApplied = false
+        }
     }
 
     private fun startObservingThemeChanges() {
@@ -181,6 +207,7 @@ open class NbActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         // NbActivity.kt observes each resumed pane, including peers that never leave the foreground.
         if (themePreferences != null && key in ThemeAppearance.preferenceKeys) refreshThemeIfChanged()
+        if (themePreferences != null && key == PrefConstants.IMMERSIVE_MODE) applyImmersiveMode()
     }
 
     private fun shownTheme() = prefsRepo.getSelectedTheme() to prefsRepo.getResolvedTheme(this)

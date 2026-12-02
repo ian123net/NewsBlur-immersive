@@ -750,6 +750,8 @@ people together to talk about the world.</string>
     <string name="settings_social">Sharing stories</string>
     <string name="settings_show_public_comments">Show public comments</string>
     <string name="settings_reading">Reading</string>
+    <string name="settings_immersive_mode">Immersive mode</string>
+    <string name="settings_immersive_mode_sum">Hide the status and navigation bars. Swipe from a screen edge to show them briefly.</string>
     <string name="settings_always_show_reading_controls">Always show story navigation</string>
     <string name="settings_always_show_reading_controls_sum">Keep Previous, Next, and the other reading buttons visible while scrolling.</string>
     <string name="settings_show_ask_ai">Show Ask AI</string>
