@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -43,6 +44,7 @@ class ImmersiveBrowserActivity : NbActivity() {
     private lateinit var titleView: TextView
     private lateinit var progressBar: ProgressBar
 
+    private val upgradedUrls = mutableSetOf<String>()
     private var scrollTravel = 0
     private var barToggledAt = 0L
 
@@ -138,14 +140,38 @@ class ImmersiveBrowserActivity : NbActivity() {
                 ): Boolean {
                     val scheme = request.url.scheme?.lowercase()
                     if (scheme == "https") return false
-                    // ImmersiveBrowserActivity.kt hands mail, phone, store and other app links to the app that owns them,
-                    // and plain http pages to the browser, because the app does not allow unencrypted traffic.
+                    if (scheme == "http") {
+                        loadSecurely(request.url)
+                        return true
+                    }
+                    // ImmersiveBrowserActivity.kt hands mail, phone, store and other app links to the app that owns them.
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, request.url))
                     } catch (e: Exception) {
                         Log.w(this@ImmersiveBrowserActivity, "no app can open ${request.url.scheme} links")
                     }
                     return true
+                }
+
+                override fun onPageFinished(
+                    view: WebView,
+                    url: String?,
+                ) {
+                    // ImmersiveBrowserActivity.kt only needs the upgrade history to spot a redirect loop within one load.
+                    upgradedUrls.clear()
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError,
+                ) {
+                    // ImmersiveBrowserActivity.kt: the https version of a plain http page did not load, so show the original.
+                    val original = request.url.buildUpon().scheme("http").build()
+                    if (request.isForMainFrame && upgradedUrls.remove(original.toString())) {
+                        UIUtils.openCustomTab(this@ImmersiveBrowserActivity, prefsRepo, original)
+                        if (!view.canGoBack()) finish()
+                    }
                 }
             }
         webView.webChromeClient =
@@ -172,8 +198,22 @@ class ImmersiveBrowserActivity : NbActivity() {
         }
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl(uri.toString())
+            if (uri.scheme.equals("http", ignoreCase = true)) loadSecurely(uri) else webView.loadUrl(uri.toString())
         }
+    }
+
+    /**
+     * The app does not allow unencrypted traffic, so ImmersiveBrowserActivity.kt asks for the https version of
+     * a plain http page. A page that sends the https version straight back to http only works unencrypted,
+     * so it opens in the Custom Tab instead.
+     */
+    private fun loadSecurely(httpUri: Uri) {
+        if (!upgradedUrls.add(httpUri.toString())) {
+            UIUtils.openCustomTab(this, prefsRepo, httpUri)
+            if (!webView.canGoBack()) finish()
+            return
+        }
+        webView.loadUrl(httpUri.buildUpon().scheme("https").build().toString())
     }
 
     private fun barButton(
