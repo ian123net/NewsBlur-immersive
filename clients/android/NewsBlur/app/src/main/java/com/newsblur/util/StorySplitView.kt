@@ -133,6 +133,8 @@ object StorySplitView {
             DiscoverSitesActivity::class.java,
             com.newsblur.activity.OnboardingActivity::class.java,
             FeedSearchActivity::class.java,
+            // The immersive in-app browser covers the story list too, not only the reader pane.
+            com.newsblur.activity.ImmersiveBrowserActivity::class.java,
             ImportExportActivity::class.java,
             MuteConfig::class.java,
             NotificationsActivity::class.java,
